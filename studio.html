@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Мастерская шкафчиков</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Стеклянные панели поверх цветного фона. Одна колонка: порядок работы, новая открытка, результат, журнал. */
+:root{
+  color-scheme:light dark;
+  --base:#f7effb;
+  --ink:#1c1930;
+  --muted:rgba(28,25,48,.62);
+  --glass:rgba(255,255,255,.52);
+  --glass-in:rgba(255,255,255,.68);
+  --stroke:rgba(255,255,255,.82);
+  --hair:rgba(28,25,48,.11);
+  --accent:#ff375f;
+  --accent-ink:#ffffff;
+  --ok:#30b45a;
+  --bad:#c4123f;
+  --warn-bg:rgba(255,226,140,.78);
+  --warn-ink:#5a3f00;
+  --shadow:0 18px 50px rgba(130,70,150,.18);
+  --o1:#ff9ec3;--o2:#ffc690;--o3:#a9b9ff;--o4:#8fe6d8;--blob:.8;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --base:#110e22;--ink:#f6f3ff;--muted:rgba(246,243,255,.64);
+    --glass:rgba(42,35,78,.48);--glass-in:rgba(255,255,255,.08);--stroke:rgba(255,255,255,.16);--hair:rgba(255,255,255,.12);
+    --accent:#ff5c82;--accent-ink:#2a0b15;--ok:#42d176;--bad:#ff9ab3;
+    --warn-bg:rgba(255,196,64,.18);--warn-ink:#ffdf9a;--shadow:0 18px 50px rgba(0,0,0,.45);
+    --o1:#ff3d7a;--o2:#7a4dff;--o3:#2f7bff;--o4:#14b8a6;--blob:.5;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--base);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;
+  padding-block:28px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  overflow-x:hidden;
+}
+.bg{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:var(--blob);animation:drift 24s ease-in-out infinite alternate}
+.bg .b1{width:62vmax;height:62vmax;left:-18vmax;top:-20vmax;background:var(--o1)}
+.bg .b2{width:54vmax;height:54vmax;right:-16vmax;top:6vmax;background:var(--o3);animation-duration:28s}
+.bg .b3{width:58vmax;height:58vmax;left:8vmax;bottom:-30vmax;background:var(--o2);animation-duration:26s}
+.bg .b4{width:40vmax;height:40vmax;right:4vmax;bottom:-14vmax;background:var(--o4);animation-duration:31s}
+@keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(5vmax,-4vmax,0) scale(1.12)}}
+.wrap{position:relative;z-index:1;max-width:880px;margin:0 auto;display:grid;gap:18px}
+h1{margin:0;font-size:2.1rem;line-height:1.1;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{margin:0 0 14px;font-size:1.15rem;font-weight:700;letter-spacing:-.01em}
+p{margin:0}
+.sub{color:var(--muted);margin-top:8px;max-width:60ch}
+.glassy,.panel,.warn,ol.steps li{
+  background:var(--glass);
+  -webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
+  border:1px solid var(--stroke);
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.5);
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .panel,.warn,ol.steps li{background:var(--glass-in)}
+}
+.warn{background:var(--warn-bg);color:var(--warn-ink);border-radius:20px;padding:12px 16px;font-weight:600;font-size:.95rem}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));counter-reset:s}
+ol.steps li{counter-increment:s;border-radius:20px;padding:12px 14px;font-weight:600;font-size:.93rem;box-shadow:none}
+ol.steps li::before{content:counter(s);display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:.8rem;margin-right:8px}
+.panel{border-radius:28px;padding:20px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:620px){.grid{grid-template-columns:minmax(0,1fr)}h1{font-size:1.7rem}}
+.span2{grid-column:1/-1}
+label.f,div.f{display:block;min-width:0}
+.f>span{display:block;font-weight:700;font-size:.85rem;margin-bottom:6px;color:var(--muted)}
+.f small{display:block;color:var(--muted);font-weight:500;margin-top:5px;font-size:.82rem}
+input[type=text],input[type=url],input[type=number]{
+  width:100%;height:48px;border:1px solid var(--stroke);border-radius:16px;padding:0 14px;
+  font:inherit;color:var(--ink);background:var(--glass-in);min-width:0
+}
+input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+input.mono{font-family:var(--mono);letter-spacing:.05em}
+.row{display:flex;gap:8px;min-width:0}
+.row>input{flex:1}
+button,.btn{
+  font:inherit;font-weight:600;color:var(--ink);cursor:pointer;
+  background:var(--glass-in);border:1px solid var(--stroke);border-radius:99px;
+  min-height:44px;padding:0 18px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5);
+  transition:transform .15s ease,filter .15s ease;
+}
+button:hover:not(:disabled),.btn:hover{filter:brightness(1.06)}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent;min-height:52px;padding:0 26px;font-weight:700;
+  box-shadow:0 10px 24px -8px var(--accent),inset 0 1px 0 rgba(255,255,255,.45)}
+button.small,.btn.small{min-height:36px;padding:0 14px;font-size:.85rem}
+button.danger{color:var(--bad)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.drop{
+  display:block;border:2px dashed var(--hair);border-radius:20px;padding:22px;text-align:center;cursor:pointer;
+  background:var(--glass-in);font-weight:600;position:relative
+}
+.drop.hot,.drop:hover{border-color:var(--accent)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop .name{display:block;margin-top:4px;color:var(--muted);font-weight:500;word-break:break-all}
+.result{display:grid;gap:14px;box-shadow:0 0 0 2px var(--accent),var(--shadow)}
+.big{font-size:1.5rem;font-weight:800;letter-spacing:-.01em}
+.kv{display:grid;gap:10px}
+.kv>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0}
+.kv .k{color:var(--muted);font-weight:600;min-width:112px}
+.val{font-family:var(--mono);background:var(--glass-in);border:1px solid var(--stroke);border-radius:12px;padding:6px 12px;word-break:break-all;min-width:0}
+.todo{background:var(--glass-in);border-radius:20px;padding:14px 16px;font-weight:500}
+.todo ol{margin:6px 0 0 18px;padding:0}
+.jhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.jhead h2{margin:0}
+.jhead .meta{color:var(--muted);font-weight:600}
+.jbtns{display:flex;gap:8px;flex-wrap:wrap}
+.rows{display:grid;gap:0}
+.item{border-top:1px solid var(--hair);padding:14px 2px;display:grid;gap:9px;min-width:0}
+.item:first-child{border-top:0}
+.item .top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.item .no{font-weight:800;font-size:1.1rem;font-variant-numeric:tabular-nums}
+.item .who{font-weight:700}
+.item .meta{color:var(--muted);font-size:.88rem}
+.item .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chk{display:inline-flex;gap:10px;align-items:center;font-weight:600;min-height:36px;margin-right:6px}
+.chk input{
+  -webkit-appearance:none;appearance:none;flex:none;width:46px;height:28px;border-radius:99px;margin:0;cursor:pointer;
+  background:var(--hair);position:relative;transition:background .2s ease;border:0
+}
+.chk input::after{
+  content:"";position:absolute;left:2px;top:2px;width:24px;height:24px;border-radius:50%;background:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.28);transition:transform .2s ease
+}
+.chk input:checked{background:var(--ok)}
+.chk input:checked::after{transform:translateX(18px)}
+.paid-yes{color:var(--ok)}
+.empty{color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+  background:var(--ink);color:var(--base);padding:11px 18px;border-radius:99px;font-weight:600;max-width:calc(100% - 32px);z-index:5;
+  box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.toast[hidden]{display:none}
+.err{color:var(--bad);font-weight:700;margin-top:8px}
+.err:empty{display:none}
+@media (prefers-reduced-motion:reduce){
+  .bg i{animation:none}
+  button,.chk input,.chk input::after{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
+<div class="wrap">
+  <header>
+    <h1>Мастерская шкафчиков</h1>
+    <p class="sub">Здесь открытка прячется под код. Получается зашифрованный файл: без кода его не откроет никто, даже вы.</p>
+  </header>
+
+  <div class="warn" id="storeWarn" hidden>Этот браузер не даёт сохранять журнал. Скачивайте копию журнала после каждого заказа.</div>
+  <div class="warn">Коды хранятся только в журнале ниже, и только в этом браузере. После каждого заказа нажимайте «Сохранить копию журнала» и храните файл у себя.</div>
+
+  <ol class="steps" aria-label="Порядок работы">
+    <li>Загрузите готовую открытку (HTML-файл).</li>
+    <li>Скачайте файл шкафчика.</li>
+    <li>Положите его в папку <b>cards</b> на GitHub.</li>
+    <li>Отправьте клиенту сообщение со ссылкой и кодом.</li>
+  </ol>
+
+  <section class="panel">
+    <h2>Адрес вашего сайта</h2>
+    <label class="f">
+      <span>Адрес на GitHub Pages</span>
+      <input id="site" type="url" placeholder="https://ваше-имя.github.io/shkafchiki" inputmode="url" autocomplete="off">
+      <small>Нужен, чтобы ссылка для клиента получалась готовой. Можно заполнить позже.</small>
+    </label>
+  </section>
+
+  <section class="panel" aria-labelledby="newTitle">
+    <h2 id="newTitle">Новая открытка</h2>
+    <div class="grid">
+      <div class="span2">
+        <label class="drop" id="drop" for="file">
+          <input id="file" type="file" accept=".html,.htm,text/html">
+          <span id="dropText">Нажмите сюда или перетащите HTML-файл открытки</span>
+          <span class="name" id="fileName"></span>
+        </label>
+      </div>
+      <label class="f">
+        <span>Номер шкафчика</span>
+        <input id="n" type="number" min="1" max="999999" step="1" inputmode="numeric">
+      </label>
+      <label class="f">
+        <span>Имя клиента (для журнала)</span>
+        <input id="client" type="text" placeholder="Например, Анушервон" autocomplete="off">
+      </label>
+      <label class="f">
+        <span>Контакт клиента</span>
+        <input id="contact" type="text" placeholder="Telegram или телефон" autocomplete="off">
+      </label>
+      <div class="f">
+        <span>Код для открытия</span>
+        <div class="row">
+          <input id="code" type="text" class="mono" autocomplete="off" spellcheck="false" aria-label="Код для открытия">
+          <button type="button" id="regen" title="Новый код">Новый</button>
+        </div>
+        <small>Можно вписать свой, не короче 6 знаков. Регистр и дефисы не важны.</small>
+      </div>
+      <div class="span2">
+        <button class="primary" id="make" type="button" disabled>Создать файл шкафчика</button>
+        <p class="err" id="makeErr" role="alert"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel result" id="result" hidden aria-live="polite">
+    <div class="big" id="rTitle"></div>
+    <div class="kv">
+      <div><span class="k">Файл</span><span class="val" id="rFile"></span></div>
+      <div><span class="k">Номер</span><span class="val" id="rNum"></span></div>
+      <div><span class="k">Код</span><span class="val" id="rCode"></span></div>
+      <div><span class="k">Ссылка</span><span class="val" id="rLink"></span></div>
+    </div>
+    <div class="row" style="flex-wrap:wrap">
+      <button class="primary" id="rDl" type="button">Скачать файл шкафчика</button>
+      <button id="rMsgRu" type="button">Копировать сообщение</button>
+      <button id="rMsgTg" type="button">Копировать паём (тоҷикӣ)</button>
+    </div>
+    <div class="todo">Теперь загрузите скачанный файл на GitHub:
+      <ol>
+        <li>Откройте свой репозиторий и зайдите в папку <b>cards</b>.</li>
+        <li>Нажмите <b>Add file → Upload files</b>, выберите файл и нажмите <b>Commit changes</b>.</li>
+        <li>Через минуту-две шкафчик откроется. Тогда отправляйте сообщение клиенту.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="jTitle">
+    <div class="jhead">
+      <h2 id="jTitle">Журнал заказов <span id="jCount" class="meta"></span></h2>
+      <div class="jbtns">
+        <button class="small" id="jSave" type="button">Сохранить копию журнала</button>
+        <label class="btn small" style="display:inline-flex;align-items:center" for="jLoad">Загрузить копию</label>
+        <input id="jLoad" type="file" accept=".json,application/json" hidden>
+      </div>
+    </div>
+    <div class="rows" id="rows"></div>
+  </section>
+</div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var ITER = 600000;
+  var STORE = "shkafchiki.journal.v1";
+  var CODE_ALPHA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  var $ = function(id){ return document.getElementById(id); };
+
+  var state = { lockers: [], siteUrl: "" };
+  var picked = null;      /* { name, text } */
+  var last = null;        /* { blob, name, n, code, link } */
+
+  function pad(n){ var s = String(n); while (s.length < 4) s = "0" + s; return s; }
+  function norm(s){ return String(s).normalize("NFKC").trim().toUpperCase().replace(/[ _-]/g, ""); }
+
+  function rnd(alpha, len){
+    var out = [], lim = Math.floor(256 / alpha.length) * alpha.length;
+    while (out.length < len){
+      var b = crypto.getRandomValues(new Uint8Array(32));
+      for (var i = 0; i < b.length && out.length < len; i++) if (b[i] < lim) out.push(alpha[b[i] % alpha.length]);
+    }
+    return out.join("");
+  }
+  function newCode(){ var c = rnd(CODE_ALPHA, 10); return c.slice(0, 5) + "-" + c.slice(5); }
+
+  /* журнал в браузере */
+  function load(){
+    try {
+      var s = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (s && Array.isArray(s.lockers)){ state.lockers = s.lockers; state.siteUrl = s.siteUrl || ""; }
+    } catch (e) {}
+  }
+  function save(){
+    try { localStorage.setItem(STORE, JSON.stringify(state)); $("storeWarn").hidden = true; }
+    catch (e) { $("storeWarn").hidden = false; }
+  }
+
+  var toastT;
+  function toast(t){
+    var el = $("toast"); el.textContent = t; el.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(function(){ el.hidden = true; }, 2600);
+  }
+  function h(tag, attrs){
+    var el = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function(k){
+      if (k === "class") el.className = attrs[k]; else el.setAttribute(k, attrs[k]);
+    });
+    for (var i = 2; i < arguments.length; i++){
+      var c = arguments[i]; if (c == null) continue;
+      el.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+    }
+    return el;
+  }
+
+  function baseUrl(){ return state.siteUrl.trim().replace(/\/+$/, ""); }
+  function linkFor(n){ var b = baseUrl(); return b ? b + "/#" + pad(n) : ""; }
+  function msgRu(n, code){
+    var l = linkFor(n);
+    return "Здравствуйте! Ваша открытка готова 💌\n" +
+      (l ? "Ссылка: " + l + "\n" : "") +
+      "Номер шкафчика: " + pad(n) + "\nКод: " + code +
+      "\nОткройте ссылку, введите код, и шкафчик откроется.";
+  }
+  function msgTg(n, code){
+    var l = linkFor(n);
+    return "Салом! Мактуби шумо тайёр аст 💌\n" +
+      (l ? "Пайванд: " + l + "\n" : "") +
+      "Рақами ҷевон: " + pad(n) + "\nРамз: " + code +
+      "\nПайвандро кушоед, рамзро ворид кунед ва ҷевон кушода мешавад.";
+  }
+
+  function copy(text){
+    function fallback(){
+      var ta = h("textarea"); ta.value = text; ta.style.cssText = "position:fixed;opacity:0;top:0";
+      document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+      ta.remove(); toast(ok ? "Скопировано" : "Не удалось скопировать");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast("Скопировано"); }, fallback);
+    } else fallback();
+  }
+  function download(blob, name){
+    var url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 20000);
+  }
+
+  /* шифрование: [версия 1 байт][соль 16][iv 12][шифртекст]; версия 2 = сжато gzip */
+  async function encryptCard(html, code){
+    var bytes = new TextEncoder().encode(html), v = 1, payload = bytes;
+    if (typeof CompressionStream !== "undefined"){
+      var s = new Blob([bytes]).stream().pipeThrough(new CompressionStream("gzip"));
+      payload = new Uint8Array(await new Response(s).arrayBuffer());
+      v = 2;
+    }
+    var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    var km = await crypto.subtle.importKey("raw", new TextEncoder().encode(norm(code)), "PBKDF2", false, ["deriveKey"]);
+    var key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: salt, iterations: ITER, hash: "SHA-256" }, km, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+    var ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, payload));
+    return new Blob([new Uint8Array([v]), salt, iv, ct], { type: "application/octet-stream" });
+  }
+  window.__studio = { encryptCard: encryptCard, norm: norm };
+
+  function nextNumber(){
+    var m = 0; state.lockers.forEach(function(r){ if (r.n > m) m = r.n; });
+    return m + 1;
+  }
+  function refreshForm(){
+    $("make").disabled = !picked;
+  }
+
+  /* выбор файла */
+  async function takeFile(f){
+    $("makeErr").textContent = "";
+    if (!f) return;
+    var text = await f.text();
+    if (!/<html|<!doctype/i.test(text.slice(0, 4000))){
+      picked = null; $("fileName").textContent = ""; refreshForm();
+      $("makeErr").textContent = "Это не похоже на HTML-страницу открытки. Выберите файл, который сохранил ваш редактор.";
+      return;
+    }
+    picked = { name: f.name, text: text };
+    var mb = (f.size / 1048576).toFixed(1).replace(".", ",");
+    $("fileName").textContent = f.name + " · " + mb + " МБ" + (f.size > 20971520 ? " · файл большой, на бесплатном хостинге может не загрузиться" : "");
+    if (!$("n").value) $("n").value = nextNumber();
+    if (!$("code").value) $("code").value = newCode();
+    refreshForm();
+  }
+
+  async function make(){
+    var err = $("makeErr"); err.textContent = "";
+    var n = parseInt($("n").value, 10);
+    if (!(n >= 1 && n <= 999999)){ err.textContent = "Введите номер шкафчика от 1 до 999999."; return; }
+    if (state.lockers.some(function(r){ return r.n === n; })){
+      err.textContent = "Номер " + pad(n) + " уже есть в журнале. Выберите другой или удалите старую запись."; return;
+    }
+    var code = $("code").value.trim();
+    if (norm(code).length < 6){ err.textContent = "Код слишком короткий. Нужно не меньше 6 знаков."; return; }
+    var btn = $("make"); btn.disabled = true; btn.textContent = "Шифрую…";
+    await new Promise(function(r){ setTimeout(r, 40); });
+    try {
+      var blob = await encryptCard(picked.text, code);
+      var name = pad(n) + ".bin";
+      var rec = {
+        n: n, client: $("client").value.trim(), contact: $("contact").value.trim(),
+        code: code, createdAt: new Date().toISOString(), paid: false,
+        sizeMB: Math.round(blob.size / 104857.6) / 10
+      };
+      state.lockers.push(rec); save();
+      last = { blob: blob, name: name, n: n, code: code };
+      showResult(); renderJournal();
+      download(blob, name);
+      picked = null; $("fileName").textContent = ""; $("file").value = "";
+      $("n").value = nextNumber(); $("code").value = ""; $("client").value = ""; $("contact").value = "";
+    } catch (e) {
+      err.textContent = "Не получилось зашифровать. Откройте страницу в Chrome или Safari по адресу https://…";
+    }
+    btn.textContent = "Создать файл шкафчика"; refreshForm();
+  }
+
+  function showResult(){
+    var l = linkFor(last.n);
+    $("rTitle").textContent = "Шкафчик № " + pad(last.n) + " готов";
+    $("rFile").textContent = "cards/" + last.name;
+    $("rNum").textContent = pad(last.n);
+    $("rCode").textContent = last.code;
+    $("rLink").textContent = l || "Впишите адрес сайта выше, и ссылка появится";
+    $("result").hidden = false;
+    $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  /* журнал */
+  function dateRu(iso){ try { return new Date(iso).toLocaleDateString("ru-RU"); } catch (e) { return ""; } }
+  function renderJournal(){
+    var box = $("rows"); box.textContent = "";
+    var arr = state.lockers.slice().sort(function(a, b){ return b.n - a.n; });
+    $("jCount").textContent = arr.length ? "· " + arr.length : "";
+    if (!arr.length){ box.appendChild(h("p", { class: "empty" }, "Пока пусто. Здесь появятся ваши заказы с номерами и кодами.")); return; }
+    arr.forEach(function(r){
+      var paid = h("input", { type: "checkbox", id: "p" + r.n }); paid.checked = !!r.paid;
+      paid.addEventListener("change", function(){ r.paid = paid.checked; save(); renderJournal(); });
+      var del = h("button", { type: "button", class: "small danger" }, "Удалить"), armed = false, t;
+      del.addEventListener("click", function(){
+        if (!armed){ armed = true; del.textContent = "Точно удалить?"; t = setTimeout(function(){ armed = false; del.textContent = "Удалить"; }, 4000); return; }
+        clearTimeout(t);
+        state.lockers = state.lockers.filter(function(x){ return x.n !== r.n; }); save(); renderJournal();
+        toast("Запись удалена. Файл cards/" + pad(r.n) + ".bin удалите на GitHub сами.");
+      });
+      var bRu = h("button", { type: "button", class: "small" }, "Сообщение");
+      bRu.addEventListener("click", function(){ copy(msgRu(r.n, r.code)); });
+      var bTg = h("button", { type: "button", class: "small" }, "Паём");
+      bTg.addEventListener("click", function(){ copy(msgTg(r.n, r.code)); });
+      var bCode = h("button", { type: "button", class: "small" }, "Копировать код");
+      bCode.addEventListener("click", function(){ copy(r.code); });
+      box.appendChild(h("div", { class: "item" },
+        h("div", { class: "top" },
+          h("span", { class: "no" }, "№ " + pad(r.n)),
+          h("span", { class: "who" }, r.client || "Без имени"),
+          h("span", { class: "meta" }, [r.contact, dateRu(r.createdAt), r.sizeMB ? r.sizeMB + " МБ" : ""].filter(Boolean).join(" · "))
+        ),
+        h("div", null, h("span", { class: "val" }, r.code)),
+        h("div", { class: "acts" },
+          h("label", { class: "chk", for: "p" + r.n }, paid, h("span", { class: r.paid ? "paid-yes" : "" }, r.paid ? "Оплачено" : "Не оплачено")),
+          bCode, bRu, bTg, del
+        )
+      ));
+    });
+  }
+
+  function saveBackup(){
+    var data = JSON.stringify({ app: "shkafchiki", exportedAt: new Date().toISOString(), siteUrl: state.siteUrl, lockers: state.lockers }, null, 2);
+    download(new Blob([data], { type: "application/json" }), "zhurnal-shkafchikov.json");
+  }
+  async function loadBackup(f){
+    if (!f) return;
+    try {
+      var d = JSON.parse(await f.text());
+      if (!d || d.app !== "shkafchiki" || !Array.isArray(d.lockers)) throw new Error("bad");
+      var map = {}; state.lockers.forEach(function(r){ map[r.n] = r; });
+      d.lockers.forEach(function(r){ if (r && Number.isInteger(r.n) && typeof r.code === "string") map[r.n] = r; });
+      state.lockers = Object.keys(map).map(function(k){ return map[k]; });
+      if (d.siteUrl && !state.siteUrl){ state.siteUrl = d.siteUrl; $("site").value = d.siteUrl; }
+      save(); renderJournal(); $("n").value = nextNumber();
+      toast("Журнал загружен: записей " + state.lockers.length);
+    } catch (e) { toast("Это не файл журнала"); }
+    $("jLoad").value = "";
+  }
+
+  /* подключение */
+  load();
+  $("site").value = state.siteUrl;
+  $("n").value = nextNumber();
+  $("code").value = newCode();
+  renderJournal();
+
+  $("site").addEventListener("change", function(){ state.siteUrl = $("site").value.trim(); save(); if (last) showResult(); });
+  $("file").addEventListener("change", function(){ takeFile($("file").files[0]); });
+  var drop = $("drop");
+  ["dragenter", "dragover"].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add("hot"); }); });
+  ["dragleave", "drop"].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove("hot"); }); });
+  drop.addEventListener("drop", function(e){ takeFile(e.dataTransfer.files[0]); });
+  $("regen").addEventListener("click", function(){ $("code").value = newCode(); });
+  $("make").addEventListener("click", make);
+  $("rDl").addEventListener("click", function(){ if (last) download(last.blob, last.name); });
+  $("rMsgRu").addEventListener("click", function(){ if (last) copy(msgRu(last.n, last.code)); });
+  $("rMsgTg").addEventListener("click", function(){ if (last) copy(msgTg(last.n, last.code)); });
+  $("jSave").addEventListener("click", saveBackup);
+  $("jLoad").addEventListener("change", function(){ loadBackup($("jLoad").files[0]); });
+})();
+</script>
+</body>
+</html>
